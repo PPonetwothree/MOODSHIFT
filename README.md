@@ -1,5 +1,5 @@
-# MoodShift - Emotional Regulation Tracker
-
+# Spirits-UP! - Emotional Regulation Tracker
+link: spiritsup.netlify.app
 A comprehensive web application for tracking emotional patterns, building resilience, and supporting mental wellbeing.
 
 ## Features
