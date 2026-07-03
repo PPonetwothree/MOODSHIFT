@@ -37,48 +37,6 @@ Spend earned XP on comfort activities:
 - Export your data anytime (JSON format)
 - Complete control over your information
 
-## Deployment on Netlify
-
-### Quick Deploy
-
-1. **Create a Netlify account** at [netlify.com](https://netlify.com)
-
-2. **Deploy via Drag & Drop**:
-   - Zip all the files (index.html, app.js, styles.css, manifest.json)
-   - Go to [app.netlify.com/drop](https://app.netlify.com/drop)
-   - Drag and drop the folder
-   - Your site is live!
-
-3. **Deploy via GitHub** (recommended):
-   ```bash
-   # Create a new repository on GitHub
-   # Then in your terminal:
-   git init
-   git add .
-   git commit -m "Initial commit"
-   git branch -M main
-   git remote add origin YOUR_GITHUB_REPO_URL
-   git push -u origin main
-   ```
-   - In Netlify dashboard, click "New site from Git"
-   - Connect your GitHub repository
-   - Build settings should be automatic
-   - Click "Deploy site"
-
-4. **Deploy via Netlify CLI**:
-   ```bash
-   npm install -g netlify-cli
-   netlify login
-   netlify init
-   netlify deploy --prod
-   ```
-
-### Custom Domain (Optional)
-
-1. In Netlify dashboard, go to "Domain settings"
-2. Click "Add custom domain"
-3. Follow instructions to configure DNS
-
 ## File Structure
 
 ```
