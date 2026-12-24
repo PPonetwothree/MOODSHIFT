@@ -47,6 +47,8 @@ const REWARDS = [
 
 /* ---------- helpers ---------- */
 
+const ID_RE = /^MS-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
+const isValidId = id => typeof id === 'string' && ID_RE.test(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pad = n => String(n).padStart(2, '0');
 const dayKey = d => { d = new Date(d); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
@@ -104,7 +106,7 @@ class SpiritsUp {
             (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
 
         const saved = this.read(KEYS.user);
-        if (saved?.userId) {
+        if (isValidId(saved?.userId)) {
             this.loadUser(saved.userId, saved);
             this.render();
         } else {
@@ -165,6 +167,7 @@ class SpiritsUp {
     }
 
     loadUser(userId, fallback) {
+        if (!isValidId(userId)) throw new Error('Invalid journal ID');
         const profile = this.read(KEYS.profile(userId)) || fallback || this.newProfile(userId);
         this.user = this.migrate({ ...profile, userId });
         this.entries = (this.read(KEYS.entries(userId)) || [])
@@ -600,7 +603,7 @@ class SpiritsUp {
 
     performLogin() {
         const id = document.getElementById('loginId').value.trim().toUpperCase();
-        if (!/^MS-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(id)) {
+        if (!isValidId(id)) {
             this.toast('That doesn\'t look like an ID — it should be MS-XXXX-XXXX', 'error');
             return;
         }
@@ -629,31 +632,84 @@ class SpiritsUp {
     importData(txt) {
         let data;
         try { data = JSON.parse(txt); } catch { this.toast('That file isn\'t a valid backup', 'error'); return; }
-        const id = data?.user?.userId;
-        if (!id || !Array.isArray(data.entries)) { this.toast('That file isn\'t a Spirits-UP! backup', 'error'); return; }
+        const id = typeof data?.user?.userId === 'string' ? data.user.userId.trim().toUpperCase() : null;
+        if (!data || typeof data.user !== 'object' || !Array.isArray(data.entries)) { this.toast('That file isn\'t a Spirits-UP! backup', 'error'); return; }
+        if (!isValidId(id)) { this.toast('That backup has an invalid journal ID', 'error'); return; }
 
         // merge with anything already on this device for the same ID
         const existing = this.read(KEYS.entries(id)) || [];
         const byDay = new Map(existing.map(e => [dayKey(e.timestamp), e]));
         data.entries.forEach(e => {
-            if (!e?.timestamp || typeof e.mood !== 'number') return;
+            if (!e || typeof e !== 'object' || isNaN(new Date(e.timestamp)) || !Number.isFinite(e.mood)) return;
+            e.mood = Math.min(10, Math.max(1, Math.round(e.mood)));
+            e.tags = Array.isArray(e.tags) ? e.tags.map(String) : [];
+            e.context = Array.isArray(e.context) ? e.context.map(String) : [];
+            e.note = typeof e.note === 'string' ? e.note : '';
+            e.energyLevel = Number.isFinite(e.energyLevel) ? Math.min(10, Math.max(1, Math.round(e.energyLevel))) : null;
+            e.userId = id;
             const k = dayKey(e.timestamp);
             const cur = byDay.get(k);
             if (!cur || new Date(e.updatedAt || e.timestamp) >= new Date(cur.updatedAt || cur.timestamp)) byDay.set(k, e);
         });
         this.write(KEYS.entries(id), [...byDay.values()]);
-        const journal = [...(this.read(KEYS.journal(id)) || []), ...(data.journal || [])];
+        const incomingJournal = (Array.isArray(data.journal) ? data.journal : [])
+            .filter(j => j && typeof j.text === 'string' && !isNaN(new Date(j.timestamp)))
+            .map(j => ({ id: String(j.id ?? j.timestamp), timestamp: j.timestamp, prompt: String(j.prompt ?? ''), text: j.text }));
+        const journal = [...(this.read(KEYS.journal(id)) || []), ...incomingJournal];
         this.write(KEYS.journal(id), [...new Map(journal.map(j => [j.id, j])).values()]);
 
-        const profile = this.read(KEYS.profile(id));
-        const incoming = this.migrate({ ...data.user });
-        this.write(KEYS.profile(id), profile && profile.lifetimeXP > incoming.lifetimeXP ? profile : incoming);
+        this.write(KEYS.profile(id), this.mergeProfiles(this.read(KEYS.profile(id)), data.user, id));
 
         this.closeSheet();
         this.loadUser(id);
         this.view = 'today';
         this.render();
         this.toast(`Imported ${data.entries.length} entries`);
+    }
+
+    /**
+     * Combine a profile already on this device with one from a backup.
+     * Both may count the same shared history, so XP can't simply be added:
+     * we keep the larger balance and lifetime total, and union everything that
+     * is set-like (unlocked rewards, toolkit log). XP earned independently on
+     * both devices after they diverged may therefore be under-counted.
+     */
+    mergeProfiles(local, incomingRaw, id) {
+        const num = v => (Number.isFinite(Number(v)) && Number(v) >= 0 ? Math.floor(Number(v)) : 0);
+        const known = new Set(REWARDS.map(r => r.id));
+        const clean = p => {
+            if (!p || typeof p !== 'object') return null;
+            const log = {};
+            if (p.toolkitLog && typeof p.toolkitLog === 'object') {
+                Object.entries(p.toolkitLog).forEach(([k, v]) => {
+                    if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Array.isArray(v)) log[k] = v.filter(x => ['breathing', 'grounding', 'journal'].includes(x));
+                });
+            }
+            return this.migrate({
+                ...this.newProfile(id),
+                createdAt: isNaN(new Date(p.createdAt)) ? new Date().toISOString() : p.createdAt,
+                totalXP: num(p.totalXP),
+                lifetimeXP: typeof p.lifetimeXP === 'number' ? num(p.lifetimeXP) : undefined,
+                longestStreak: num(p.longestStreak),
+                lastLogDate: isNaN(new Date(p.lastLogDate)) ? null : p.lastLogDate,
+                unlockedRewards: Array.isArray(p.unlockedRewards) ? p.unlockedRewards.filter(r => known.has(r)) : [],
+                toolkitLog: log
+            });
+        };
+        const a = clean(local), b = clean(incomingRaw);
+        if (!a) return b;
+        const toolkitLog = { ...a.toolkitLog };
+        Object.entries(b.toolkitLog).forEach(([k, v]) => { toolkitLog[k] = [...new Set([...(toolkitLog[k] || []), ...v])]; });
+        return {
+            ...a,
+            createdAt: new Date(a.createdAt) < new Date(b.createdAt) ? a.createdAt : b.createdAt,
+            totalXP: Math.max(a.totalXP, b.totalXP),
+            lifetimeXP: Math.max(a.lifetimeXP, b.lifetimeXP),
+            longestStreak: Math.max(a.longestStreak, b.longestStreak),
+            lastLogDate: [a.lastLogDate, b.lastLogDate].filter(Boolean).sort().pop() || null,
+            unlockedRewards: [...new Set([...a.unlockedRewards, ...b.unlockedRewards])],
+            toolkitLog
+        };
     }
 
     exportData() {
