@@ -1,183 +1,63 @@
-# Spirits-UP! - Emotional Regulation Tracker
+# Spirits-UP! — a quiet mood journal
 link: spiritsup.netlify.app
-A comprehensive web application for tracking emotional patterns, building resilience, and supporting mental wellbeing.
+
+A private, no-account mood journal: thirty-second daily check-ins, patterns over time, and a small toolkit for harder days. Plain HTML/CSS/JS, no build step, no server.
 
 ## Features
 
-### Core Functionality
-- **Unique ID Login**: No passwords, just a secure alphanumeric ID
-- **Quick Mood Logging**: Log your mood in seconds with emoji-based interface
-- **Detailed Entries**: Add energy levels, emotion tags, context, and notes
-- **Visual Analytics**: Beautiful charts, calendars, and trend graphs
-- **Streak Tracking**: Build consistency with daily streak system
-- **XP & Gamification**: Earn experience points for logging and engaging
+### Check in
+- **One-tap check-in** on a five-step scale (Low → Great), editable all day
+- **Optional detail**: 1–10 mood, 1–10 energy, feelings, what the day was about, and a note
+- **Gentle follow-up**: a suggestion after each check-in; very low moods surface helplines
 
-### Regulation Toolkit
-- **Box Breathing**: Guided 4-4-4-4 breathing exercise
-- **5-4-3-2-1 Grounding**: Sensory awareness technique
-- **Quick Journaling**: Guided prompts for reflection
-- **Crisis Resources**: Immediate access to support hotlines
+### See the pattern
+- **Today**: streak, last-7-days strip, 30-day trend line with average, monthly stats
+- **History**: browsable month calendar (tap a day to open it) and a timeline of check-ins and journal pages
+- **Patterns** (after 5 check-ins), all simple arithmetic on your own entries:
+  - average mood by weekday
+  - this 30 days vs. the previous 30
+  - typical recovery time after a low day
+  - feelings you name most
+  - which topics (work, sleep, friends…) line up with better days
+  - energy ↔ mood correlation
+  - "In your own words": notes from hard days that were followed by better ones
 
-### AI Insights
-- Pattern detection based on your mood history
-- Personalized suggestions for difficult days
-- Weekly and monthly trend analysis
-- Recovery pattern identification
+### Steady yourself
+- **Box breathing**: a dot traces a square, 4 cycles
+- **5-4-3-2-1 grounding**: step-by-step, tap to count
+- **Journal**: rotating prompts; pages are saved to your history
+- **Get help**: always in the header. Emergency numbers, Tele-MANAS (India), 988 (US), Crisis Text Line, Samaritans (UK & Ireland), findahelpline.com
 
-### Resilience Rewards
-Spend earned XP on comfort activities:
-- Calming playlists
-- Creative expression prompts
-- Self-care menus
-- Deep AI insight sessions
+### XP & rewards
+- Check-in +50, feelings +15, note +10, before 10am / after 9pm +10
+- Each toolkit exercise +20, once per exercise per day
+- Streak bonuses at 7 / 14 / 30 / 60 / 100 days
+- Editing today's entry only pays out what's new, so you can't farm XP by re-logging
+- Spend XP on rewards (self-care menu, creative prompt, slow listening, month in review). Once unlocked, a reward stays yours. Levels follow lifetime XP, so spending never lowers your level
 
-### Data & Privacy
-- All data stored locally on your device
-- No external servers or data collection
-- Export your data anytime (JSON format)
-- Complete control over your information
+### Data & privacy
+- No sign-up: a random `MS-XXXX-XXXX` ID labels your journal
+- Everything is stored in this browser's `localStorage`. Nothing is sent anywhere
+- **Export / Import** (Settings) moves your journal between devices. Imports merge by day
+- Journals from older versions (the `moodshift_*` keys) are picked up automatically
 
-## File Structure
+## Files
 
 ```
-moodshift/
-├── index.html          # Main HTML file
-├── app.js             # Application logic
-├── styles.css         # Styling and animations
-├── manifest.json      # PWA configuration
-└── README.md          # This file
+index.html     shell, fonts, theme bootstrap
+app.js         the whole app (state, views, toolkit)
+styles.css     design system: light & dark
+manifest.json  PWA metadata
+netlify.toml   static hosting config
 ```
 
-## Browser Compatibility
+## Running locally
 
-- Chrome/Edge: ✅ Full support
-- Firefox: ✅ Full support
-- Safari: ✅ Full support
-- Mobile browsers: ✅ Responsive design
-
-## Features Guide
-
-### Getting Started
-1. Visit the deployed URL
-2. Click "Get Started"
-3. Save your unique ID securely
-4. Start logging your mood!
-
-### Daily Use
-1. Open the app daily
-2. Quick mood log takes 30 seconds
-3. Optionally add details for more XP
-4. View your progress and insights
-
-### Earning XP
-- Daily check-in: +50 XP
-- Adding emotion tags: +15 XP
-- Adding notes: +10 XP
-- Morning logging: +10 XP bonus
-- Evening logging: +10 XP bonus
-- Using toolkit: +20 XP per use
-- Streak bonuses: +100/+250/+500 XP
-
-### Using Toolkit
-- **Breathing Exercise**: Follow the animated circle
-- **Journaling**: Respond to daily prompts
-- **Grounding**: Practice 5-4-3-2-1 technique
-- All exercises award XP when completed
-
-### Viewing Progress
-- **Dashboard**: Real-time stats and current streak
-- **Trend Chart**: 30-day mood visualization
-- **Calendar**: Heatmap of all logged days
-- **Monthly Stats**: Average, trend, and insights
-
-### Data Management
-- Export data anytime from Settings
-- Download includes all entries and user data
-- Use exported data to share with therapist
-- Import not supported (privacy by design)
-
-## Privacy & Security
-
-- **No Account Creation**: No email, no password
-- **Local Storage**: All data stays on your device
-- **No Tracking**: Zero analytics or tracking scripts
-- **No External Calls**: Completely offline-capable
-- **User Control**: Delete account anytime
-
-## Technical Details
-
-### Technologies Used
-- Vanilla JavaScript (no frameworks)
-- CSS3 with custom properties
-- LocalStorage API for data persistence
-- SVG for charts and visualizations
-- PWA manifest for installability
-
-### Data Storage
-All data is stored in browser LocalStorage:
-- `moodshift_user`: User profile and preferences
-- `moodshift_entries_[USER_ID]`: All mood entries
-- `moodshift_theme`: Theme preference
-
-### Performance
-- Lightweight: ~50KB total
-- No external dependencies
-- Instant load times
-- Offline-capable
-
-## Customization
-
-### Changing Colors
-Edit the CSS variables in `styles.css`:
-```css
-:root {
-    --primary: #4ECDC4;      /* Main brand color */
-    --secondary: #FF6B6B;    /* Accent color */
-    --success: #95E1D3;      /* Success states */
-    /* ... more variables */
-}
 ```
+python3 -m http.server 8000
+```
+Then open http://localhost:8000.
 
-### Adding Features
-The app is modular and easy to extend:
-- Add new toolkit exercises in `showToolkit()`
-- Create new rewards in `showRewards()`
-- Modify XP calculations in `addMoodEntry()`
+## Disclaimer
 
-## Troubleshooting
-
-### Data Not Persisting
-- Check browser's LocalStorage isn't disabled
-- Some browsers clear storage in private/incognito mode
-- Export data regularly as backup
-
-### ID Lost
-- No recovery possible (by design for privacy)
-- Can create new account
-- Previous data inaccessible without ID
-
-### App Not Loading
-- Check browser console for errors
-- Ensure JavaScript is enabled
-- Try different browser
-- Clear cache and reload
-
-## Support
-
-For issues or questions:
-1. Check browser console for errors
-2. Try exporting and re-importing data
-3. Create new account as last resort
-
-## License
-
-Free to use and modify for personal or commercial purposes.
-
-## Credits
-
-Built with care for mental health and wellbeing.
-Designed with accessibility and privacy as core values.
-
----
-
-**Important Disclaimer**: This app is not a replacement for professional mental health care. If you're experiencing severe distress, please reach out to a mental health professional or use the crisis resources provided in the app.
+Spirits-UP! is a self-reflection tool, not a substitute for professional mental health care. If you're in crisis, contact local emergency services or a helpline.

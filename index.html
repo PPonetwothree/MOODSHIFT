@@ -2,13 +2,24 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="MoodShift - Track, understand, and grow your emotional wellbeing">
-    <meta name="theme-color" content="#4ECDC4">
-    <title>MoodShift - Emotional Regulation Tracker</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="Spirits-UP! — a quiet, private mood journal. Thirty-second check-ins, patterns over time, and a small toolkit for harder days.">
+    <meta name="theme-color" content="#F2EEE6">
+    <title>Spirits-UP! — a quiet mood journal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap">
     <link rel="stylesheet" href="styles.css">
     <link rel="manifest" href="manifest.json">
-    <link rel="icon" type="image/png" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌱</text></svg>">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232F5D4A'/%3E%3Cpath d='M6.5 15c1.6-3.4 3.4-5 5.5-5s3.9 1.6 5.5 5' fill='none' stroke='%23F6F3EC' stroke-width='1.8' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='6.8' r='1.5' fill='%23F6F3EC'/%3E%3C/svg%3E">
+    <script>
+        // set theme before first paint to avoid a flash
+        (function () {
+            var t = localStorage.getItem('moodshift_theme') ||
+                (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            document.documentElement.dataset.theme = t;
+        })();
+    </script>
 </head>
 <body>
     <div id="app"></div>

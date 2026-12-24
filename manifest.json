@@ -1,22 +1,18 @@
 {
-  "name": "MoodShift - Emotional Regulation Tracker",
-  "short_name": "MoodShift",
-  "description": "Track, understand, and grow your emotional wellbeing",
+  "name": "Spirits-UP! — a quiet mood journal",
+  "short_name": "Spirits-UP!",
+  "description": "A private mood journal: quick check-ins, patterns over time, and a toolkit for harder days.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F7F9FB",
-  "theme_color": "#4ECDC4",
+  "background_color": "#F2EEE6",
+  "theme_color": "#F2EEE6",
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌱</text></svg>",
-      "sizes": "192x192",
-      "type": "image/svg+xml"
-    },
-    {
-      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌱</text></svg>",
-      "sizes": "512x512",
-      "type": "image/svg+xml"
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232F5D4A'/%3E%3Cpath d='M6.5 15c1.6-3.4 3.4-5 5.5-5s3.9 1.6 5.5 5' fill='none' stroke='%23F6F3EC' stroke-width='1.8' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='6.8' r='1.5' fill='%23F6F3EC'/%3E%3C/svg%3E",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
     }
   ]
 }
